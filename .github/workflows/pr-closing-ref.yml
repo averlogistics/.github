@@ -21,8 +21,8 @@ on:
     types: [checks_requested]
   pull_request:
     # `edited` so fixing the body clears the check, and `labeled`/`unlabeled` so
-    # applying the `no-issue` opt-out clears it too - adding a label does NOT
-    # fire `edited`, so without these two the opt-out could not clear a red X.
+    # a label change re-runs it - adding a label does NOT fire `edited`.
+    # `no-issue` is not an opt-out: only non-notable PRs are exempt, by kind.
     types: [opened, edited, synchronize, reopened, labeled, unlabeled]
 
 jobs:
