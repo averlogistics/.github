@@ -1,0 +1,31 @@
+name: Readiness
+
+# Thin caller. All the logic lives in averlogistics/workflows.
+#
+# The mechanical gates every pull request passes before a person reviews it:
+# size, additive migrations, workflow files that parse, no static AWS keys,
+# no silent `--layers` replacement. It posts one comment listing what it
+# proved, what the change touches, and what it did NOT check.
+#
+# Opt-outs are labels a person applies (`oversize-ok`, `layers-reviewed`), or a
+# written `# additive-guard: allow <Op> - <reason>` in a migration.
+#
+# THE `permissions:` BLOCK IS LOAD-BEARING. A reusable can only narrow what its
+# caller grants, and the org default is read-only: omit it and the run dies at
+# startup_failure with no logs.
+
+on:
+  # The merge queue (pipeline-runtime#280) tests the combined commit before it
+  # lands, so this check must report there too. Inert until a ruleset enables it.
+  merge_group:
+    types: [checks_requested]
+  pull_request:
+    # labeled/unlabeled so applying an opt-out label re-runs the gate.
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+jobs:
+  readiness:
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: averlogistics/workflows/.github/workflows/readiness.yml@main
